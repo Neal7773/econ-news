@@ -84,6 +84,13 @@ def naver():
                           "pub": rel_time(when.get_text(" ", strip=True)) if when else None, "source": "네이버증권속보"})
             got += 1
         LOG.append(f"naver legacy {d:%m%d} p{page}: {got}")
+    # (임시 진단) 섹션 페이지 원본 1회 저장
+    dbg = os.path.join(DATA, "debug_naver.html")
+    if not os.path.exists(dbg):
+        try:
+            open(dbg, "w", encoding="utf-8").write(get("https://news.naver.com/breakingnews/section/101/258"))
+        except Exception as e:
+            LOG.append(f"debug 저장 실패 {e}")
     # 2) 실패하면 최신 섹션 페이지
     if not items:
         soup = BeautifulSoup(get("https://news.naver.com/breakingnews/section/101/258"), "html.parser")
