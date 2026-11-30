@@ -1,9 +1,6 @@
-2026-12-01 00:13 KST 신규 242건 / 오늘 누적 242건
-naver legacy p1: 4
-naver legacy p2: 4
-naver legacy p3: 4
-naver legacy p4: 4
-naver legacy p5: 4
+2026-12-01 00:14 KST 신규 31건 / 오늘 누적 273건
+naver legacy 1201 p1: 5
+naver legacy 1130 p1: 36
 매일경제증권: 50
 연합뉴스경제: 120
 연합뉴스마켓: 120
