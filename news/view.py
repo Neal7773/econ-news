@@ -23,7 +23,7 @@ def slots_around(now):
     for k in range(-4, 2):
         d = (now + dt.timedelta(days=k)).date()
         base = dt.datetime(d.year, d.month, d.day)
-        hours = [(7, 30), (9, 30), (11, 30), (13, 30), (15, 30), (17, 30), (19, 30)] if trading(base) else [(12, 0)]
+        hours = [(7, 30), (11, 30), (15, 30), (19, 30)] if trading(base) else [(12, 0)]
         out += [base.replace(hour=h, minute=m) for h, m in hours]
         out.append(base + dt.timedelta(days=1))  # 그날 밤 24:00
     return sorted(set(out))
@@ -173,10 +173,10 @@ def main():
         gs = groups(rows, allrows)
         print(f"# 구간 {since:%m-%d %H:%M} ~ {NOW:%m-%d %H:%M} | 수집 {len(rows)}건, 제외 {noise}건, 묶은 뒤 {len(gs)}건")
         print("# 형식: [점수] 시각 시간대 | 제목 | 같은내용 보도 언론사수 | 재료 | 종목 | 테마 | 링크")
-        for c in gs[:70]: print(line(c))
-        if len(gs) > 70: print(f"# (점수 낮은 {len(gs) - 70}건 생략)")
+        for c in gs[:45]: print(line(c))
+        if len(gs) > 45: print(f"# (점수 낮은 {len(gs) - 45}건 생략)")
         d = dart_lines(rows)
-        print(f"\n# DART 주요 공시 {len(d)}건"); print("\n".join(d[:40]))
+        print(f"\n# DART 주요 공시 {len(d)}건"); print("\n".join(d[:25]))
         print("\n# 테마 흐름(오늘 누적)"); print("\n".join(theme_flow(NOW.strftime('%Y-%m-%d'))))
         return
 
