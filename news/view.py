@@ -38,6 +38,41 @@ def window(now=NOW):
     return near, prev, now
 
 
+def refresh():
+    """깃허브 예약 수집이 늦을 때를 대비: 수집을 직접 요청(push)하고 새 데이터가 올 때까지 최대 3분 대기"""
+    import subprocess, time
+    def git(*a):
+        return subprocess.run(["git", "-c", "user.name=news-kick", "-c", "user.email=news-kick@users.noreply.github.com", *a],
+                              cwd=ROOT, capture_output=True, text=True, timeout=60)
+    lr = os.path.join(DATA, "last_run.txt")
+    first = lambda: open(lr, encoding="utf-8").readline().strip() if os.path.exists(lr) else ""
+    try:
+        git("pull", "-q", "--rebase")
+        before = first()
+        # 마지막 수집이 12분 이내면 요청 생략
+        try:
+            t = P(before[:16])
+            if (NOW - t).total_seconds() < 12 * 60:
+                print(f"수집 상태: 최신({before[:16]})"); return
+        except Exception:
+            pass
+        open(os.path.join(ROOT, "news", "kick.txt"), "w").write(NOW.strftime("%Y-%m-%d %H:%M:%S"))
+        git("add", "news/kick.txt"); git("commit", "-q", "-m", "수집 요청")
+        r = git("push", "-q")
+        if r.returncode != 0:
+            git("pull", "-q", "--rebase"); r = git("push", "-q")
+        if r.returncode != 0:
+            print(f"수집 상태: 요청 실패(마지막 수집 {before[:16]})"); return
+        for _ in range(18):
+            time.sleep(10)
+            git("pull", "-q", "--rebase")
+            if first() != before:
+                print(f"수집 상태: 방금 갱신({first()[:16]})"); return
+        print(f"수집 상태: 대기 시간초과(마지막 수집 {first()[:16]})")
+    except Exception as e:
+        print(f"수집 상태: 확인 실패({type(e).__name__})")
+
+
 def load(days):
     rows = []
     for d in days:
@@ -119,6 +154,7 @@ def main():
         near, prev, now = window()
         if not near:
             print("SKIP (지금은 보고서 시각이 아님)"); return
+        refresh()
         print(f"RUN 보고서시각={near:%Y-%m-%d %H:%M} 구간={prev:%Y-%m-%d %H:%M} ~ {now:%Y-%m-%d %H:%M} "
               f"{'평일' if trading(near - dt.timedelta(minutes=1)) else '휴장일/주말'}")
         print("19:30보고서(애프터마켓 강조)" if (near.hour, near.minute) == (19, 30) else "")
@@ -144,7 +180,11 @@ def main():
         print("\n# 테마 흐름(오늘 누적)"); print("\n".join(theme_flow(NOW.strftime('%Y-%m-%d'))))
         return
 
+    if mode == "refresh":
+        refresh(); return
+
     if mode == "jongga":
+        refresh()
         day = NOW.strftime("%Y-%m-%d")
         yday = (NOW - dt.timedelta(days=1)).strftime("%Y-%m-%d")
         allrows = load([yday, day])
