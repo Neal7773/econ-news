@@ -57,14 +57,23 @@ def rss_time(s):
 def naver():
     items = []
     # 1) 날짜·페이지 지정 목록(옛 주소) 시도 - 여러 페이지를 볼 수 있어 빠짐이 적음
-    for page in range(1, 6):
-        url = f"https://news.naver.com/main/list.naver?mode=LS2D&mid=shm&sid1=101&sid2=258&date={NOW:%Y%m%d}&page={page}"
+    dates = [NOW] + ([NOW - dt.timedelta(days=1)] if NOW.hour < 1 else [])
+    pages = [(d, p) for d in dates for p in range(1, 6)]
+    last_first = None
+    for d, page in pages:
+        url = f"https://news.naver.com/main/list.naver?mode=LS2D&mid=shm&sid1=101&sid2=258&date={d:%Y%m%d}&page={page}"
         try:
             soup = BeautifulSoup(get(url), "html.parser")
         except Exception as e:
             LOG.append(f"naver legacy p{page} 실패 {e}"); break
         got = 0
-        for li in soup.select("ul.type06_headline li, ul.type06 li, li.sa_item"):
+        lis = soup.select("ul.type06_headline li, ul.type06 li, li.sa_item")
+        first = lis[0].select_one("a") if lis else None
+        first = first.get("href") if first else None
+        if page > 1 and first == last_first:
+            continue  # 마지막 페이지를 넘어가면 같은 목록이 반복됨
+        last_first = first
+        for li in lis:
             a = None
             for cand in li.select("dt a, a.sa_text_title"):
                 if cand.get_text(strip=True): a = cand; break
@@ -74,8 +83,7 @@ def naver():
             items.append({"title": clean(a.get_text(" ")), "link": a.get("href"), "press": press.get_text(strip=True) if press else "",
                           "pub": rel_time(when.get_text(" ", strip=True)) if when else None, "source": "네이버증권속보"})
             got += 1
-        LOG.append(f"naver legacy p{page}: {got}")
-        if got == 0: break
+        LOG.append(f"naver legacy {d:%m%d} p{page}: {got}")
     # 2) 실패하면 최신 섹션 페이지
     if not items:
         soup = BeautifulSoup(get("https://news.naver.com/breakingnews/section/101/258"), "html.parser")
@@ -127,10 +135,21 @@ def load_stocks():
 STOCKS = load_stocks()
 
 
+ALIAS = {"하이닉스": "SK하이닉스", "삼전": "삼성전자", "현대차": "현대차", "엘앤에프": "엘앤에프"}
+PARTICLE = set("은는이가을를의도와과로에만,·")
+
+
 def find_stocks(title):
     found, t = [], title
+    for a, real in ALIAS.items():
+        if a in t and real not in t:
+            t = t.replace(a, real)
     for n, code in STOCKS:
         if n in t:
+            if re.fullmatch(r"[가-힣]{2,3}", n):
+                i = t.index(n); before = t[i - 1] if i else " "; after = t[i + len(n)] if i + len(n) < len(t) else " "
+                if re.match(r"[가-힣]", before) or (re.match(r"[가-힣]", after) and after not in PARTICLE):
+                    continue
             # 영문 이름은 단어 경계 확인
             if re.fullmatch(r"[A-Za-z0-9&\.\- ]+", n) and not re.search(rf"(?<![A-Za-z]){re.escape(n)}(?![A-Za-z])", t):
                 continue
@@ -209,6 +228,7 @@ def main():
             if it["link"] in seen_links or norm(it["title"]) in seen_norm: continue
             # 오래된 기사(36시간 이전)는 무시
             if it["pub"] and (NOW - it["pub"]).total_seconds() > 36 * 3600: continue
+            if it["pub"] and it["pub"] > NOW: it["pub"] = NOW  # 다음날 지면용 예약 기사 시각 보정
             seen_links.add(it["link"]); seen_norm.add(norm(it["title"]))
             tag(it)
             g = grams(it["title"])
