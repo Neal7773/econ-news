@@ -118,6 +118,24 @@ def dart_lines(rows):
     return out
 
 
+GOOD_DART = ["소각", "자기주식취득", "자기주식 취득", "자기주식취득신탁", "단일판매", "공급계약", "무상증자", "최대주주변경",
+             "공개매수", "기술이전", "품목허가", "현금ㆍ현물배당", "현금배당", "타법인주식및출자증권취득", "영업양수"]
+BAD_DART = ["유상증자", "전환사채", "신주인수권", "교환사채", "감자", "상장폐지", "거래정지", "횡령", "배임", "회생", "부도", "자기주식처분", "해지", "영업양도"]
+
+
+def good_dart_lines(rows):
+    """호재성 공시(자사주 소각·취득, 공급계약, 무상증자, 배당 등)만 따로 모음. 악재 단어가 있으면 제외."""
+    out = []
+    for x in rows:
+        if x["source"] != "DART" or x.get("noise"): continue
+        t = x["title"].replace(" ", "")
+        if any(b in t for b in BAD_DART): continue
+        if any(n in t for n in ["담보제공", "소유주식변동", "주주명부폐쇄", "기재정정", "취소"]) and "소각" not in t: continue
+        if any(g.replace(" ", "") in t for g in GOOD_DART):
+            out.append(f"{x['pub'][11:16]} | {x['title']} | {x['link']}")
+    return out
+
+
 def theme_flow(day):
     files = sorted(glob.glob(os.path.join(DATA, "daily", "*.json")))
     today = os.path.join(DATA, "daily", f"{day}.json")
@@ -173,6 +191,9 @@ def main():
         gs = groups(rows, allrows)
         print(f"# 구간 {since:%m-%d %H:%M} ~ {NOW:%m-%d %H:%M} | 수집 {len(rows)}건, 제외 {noise}건, 묶은 뒤 {len(gs)}건")
         print("# 형식: [점수] 시각 시간대 | 제목 | 같은내용 보도 언론사수 | 재료 | 종목 | 테마 | 링크")
+        g = good_dart_lines(rows)
+        print(f"\n# ★호재 공시 {len(g)}건 (자사주 소각·취득, 공급계약, 무상증자, 배당 등 - 보고서 맨 위 '호재 공시' 섹션용, 최대 10건 선별)"); print("\n".join(g[:40]))
+        print()
         for c in gs[:45]: print(line(c))
         if len(gs) > 45: print(f"# (점수 낮은 {len(gs) - 45}건 생략)")
         d = dart_lines(rows)
@@ -195,6 +216,7 @@ def main():
         print(f"# 종가매매용 뉴스창고 요약 ({start:%m-%d %H:%M} ~ {NOW:%m-%d %H:%M}) 묶은 기사 {len(gs)}건")
         print("\n## 애프터마켓·시간외 관련(먼저 볼 것)"); print("\n".join(line(c) for c in after[:20]) or "(없음)")
         print("\n## 오늘 큰 재료 후보(점수순 상위)"); print("\n".join(line(c) for c in gs[:45]))
+        print("\n## ★호재 공시(자사주 소각·취득, 공급계약, 무상증자, 배당 등)"); print("\n".join(good_dart_lines(rows)[:40]) or "(없음)")
         print("\n## DART 주요 공시"); print("\n".join(dart_lines(rows)[:40]) or "(없음)")
         print("\n## 종목별 보도 추이(재료 지속성 참고)"); print("\n".join(stock_trend(day)))
         print("\n## 테마 흐름(오늘 vs 최근 평균)"); print("\n".join(theme_flow(day)))
