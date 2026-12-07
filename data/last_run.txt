@@ -1,6 +1,6 @@
-2026-12-07 15:25 KST 신규 102건 / 오늘 누적 520건
+2026-12-07 19:26 KST 신규 117건 / 오늘 누적 637건
 naver legacy 1207 p1: 36
 매일경제증권: 50
 연합뉴스경제: 120
 연합뉴스마켓: 120
-DART: 50
+출처 실패 <lambda>: URLError <urlopen error timed out>
