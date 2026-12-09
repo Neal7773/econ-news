@@ -1,6 +1,6 @@
-2026-12-09 15:25 KST 신규 96건 / 오늘 누적 536건
+2026-12-09 19:25 KST 신규 139건 / 오늘 누적 675건
 naver legacy 1209 p1: 36
 매일경제증권: 50
 연합뉴스경제: 120
 연합뉴스마켓: 120
-출처 실패 <lambda>: URLError <urlopen error [Errno 104] Connection reset by peer>
+DART: 50
