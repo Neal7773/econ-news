@@ -1,6 +1,6 @@
-2026-12-18 05:01 KST 신규 7건 / 오늘 누적 90건
-naver legacy 1218 p1: 14
+2026-12-18 07:25 KST 신규 47건 / 오늘 누적 137건
+naver legacy 1218 p1: 36
 매일경제증권: 50
 연합뉴스경제: 120
 연합뉴스마켓: 120
-출처 실패 <lambda>: URLError <urlopen error timed out>
+출처 실패 <lambda>: URLError <urlopen error [Errno 104] Connection reset by peer>
