@@ -1,6 +1,7 @@
-2026-12-20 11:51 KST 신규 52건 / 오늘 누적 240건
+2026-12-20 13:51 KST 신규 40건 / 오늘 누적 280건
 naver legacy 1220 p1: 36
+naver legacy 1220 p3: 36
 매일경제증권: 50
 연합뉴스경제: 120
-연합뉴스마켓: 120
+출처 실패 <lambda>: HTTPError HTTP Error 502: Bad Gateway
 DART: 0
