@@ -1,8 +1,8 @@
 {
  "date": "2026-12-27",
- "updated": "2026-12-27 00:06",
- "articles": 23,
- "clusters": 22,
+ "updated": "2026-12-27 03:48",
+ "articles": 24,
+ "clusters": 23,
  "stock_mentions": {
   "삼성전자": 1
  },
@@ -18,7 +18,7 @@
   "증권·금융": 1
  },
  "sessions": {
-  "휴장일": 22
+  "휴장일": 23
  },
  "multi_press": {}
 }
